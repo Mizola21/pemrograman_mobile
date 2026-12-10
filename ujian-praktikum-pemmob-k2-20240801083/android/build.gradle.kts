@@ -17,6 +17,19 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+    if (project.name != "app") {
+        project.afterEvaluate {
+            if (plugins.hasPlugin("com.android.library")) {
+                extensions.findByName("android")?.let { ext ->
+                    try {
+                        ext.javaClass.getMethod("setCompileSdk", Integer::class.java).invoke(ext, 36)
+                    } catch (_: Exception) {
+                        ext.javaClass.getMethod("compileSdkVersion", Int::class.javaPrimitiveType).invoke(ext, 36)
+                    }
+                }
+            }
+        }
+    }
 }
 
 tasks.register<Delete>("clean") {
